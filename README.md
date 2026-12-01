@@ -17,22 +17,16 @@ approved day and runs one full upgrade.
 
 ## Current key
 
-The signing key was replaced on 2026-10-05 (the previous secret key, id `22D47601D3B4779B`, was made on a Windows PC and
-was lost). The current key id is `E2D2009325647762`; `manifest.pub` here and `zohara-store-rs/data/manifest.pub` in the
-`zohara` repo hold its public half. The secret key is `~/.minisign/zohara.key` on the owner's laptop (no password;
-**back it up to a USB stick**). Machines installed from an ISO built before this date hold the old public key and
+The signing key was replaced on 2026-10-05. The current key id is `E2D2009325647762`; `manifest.pub` here and
+`zohara-store-rs/data/manifest.pub` in the `zohara` repo hold its public half. The secret key is kept by the
+maintainer and is never committed. Machines installed from an ISO built before that date hold the old public key and
 cannot verify the new manifests; they need one manual `sudo pacman -Syu` (which installs the Store that has the new
 key), or a reinstall.
 
 ## One-time setup: the signing key
 
-```bash
-mkdir -p ~/.minisign
-minisign -G -p zohara-manifest.pub -s ~/.minisign/zohara.key
-```
-
-Keep `~/.minisign/zohara.key` (and its password) off GitHub and off shared
-machines. Give the public half to the OS: copy `zohara-manifest.pub` to
+Create a password-protected key pair with `minisign -G`. Keep the secret key and its password off GitHub and off
+shared machines, with a backup. Give the public half to the OS: copy `zohara-manifest.pub` to
 `zohara-store-rs/data/manifest.pub` in the `zohara` repo and push. Until that file
 exists, the Store keeps the old behaviour and does not gate system updates.
 

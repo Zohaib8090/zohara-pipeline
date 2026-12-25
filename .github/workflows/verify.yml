@@ -16,13 +16,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install minisign and jq
         run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign jq
-      - name: Line endings are LF (what clients download)
+      - name: Every approval list is signed, well-formed and has LF line endings (what clients download)
         run: |
-          if grep -q $'\r' manifest.json; then echo "::error::manifest.json has CRLF line endings"; exit 1; fi
-      - name: Signature matches
-        run: minisign -V -p manifest.pub -m manifest.json -x manifest.json.minisig
-      - name: Manifest is well-formed
-        run: |
-          jq -e '.approved_date | test("^[0-9]{4}/[0-9]{2}/[0-9]{2}$")' manifest.json
-          jq -e '.min_updater_version | type == "string"' manifest.json
-          jq -e '.held_packages | type == "array"' manifest.json
+          shopt -s nullglob
+          for m in manifest.json manifest-v2.json; do
+            if [ ! -f "$m" ]; then
+              [ "$m" = manifest-v2.json ] && continue
+              echo "::error::$m is missing"; exit 1
+            fi
+            if grep -q $'\r' "$m"; then echo "::error::$m has CRLF line endings"; exit 1; fi
+            minisign -V -p manifest.pub -m "$m" -x "$m.minisig"
+            jq -e '.approved_date | test("^[0-9]{4}/[0-9]{2}/[0-9]{2}$")' "$m"
+            jq -e '.min_updater_version == "0.1.0"' "$m"
+            jq -e '.held_packages | type == "array"' "$m"
+          done

@@ -8,12 +8,27 @@ update means moving that date forward.
 |---|---|
 | `manifest.json` | `approved_date`, `held_packages`, `min_updater_version` |
 | `manifest.json.minisig` | minisign signature over `manifest.json` |
-| `tools/approve.sh` | writes and signs a new manifest (run on your machine) |
+| `manifest-v2.json` (+ `.minisig`) | the same fields, read only by the newer Zohara Settings (does not exist yet) |
+| `tools/approve.sh` | writes and signs the right list (run on your machine) |
 
 Zohara Store fetches both files, checks the signature against the public key in
 the OS (`/usr/share/zohara/manifest.pub`), refuses anything unsigned, tampered
 with or older than what the computer already has, then points the mirror at the
 approved day and runs one full upgrade.
+
+## Two lists
+
+Days without Plasma's X11 session (no `kwin-x11`: Plasma 6.8, from 2026/10/14) go into `manifest-v2.json`. Only the
+Zohara Settings that warns about Plasma (X11), and waits while someone is signed in to it, reads that file. Older Settings
+keeps reading `manifest.json`, which stays on its last day, so it keeps getting Zohara's own updates and picks up the new
+Settings first. Once `manifest-v2.json` exists, every later day goes there. `approve.sh` chooses by itself.
+
+Before the first `manifest-v2.json` is pushed:
+
+1. The new Settings is published in every channel (stable, beta, alpha).
+2. Zohara packages keep being built against the day in `manifest.json` until old-day computers are no longer supported,
+   or are tested on both days: the channels serve one build to both.
+3. A new ISO pinned to the new day must come after `manifest-v2.json` is published.
 
 ## Current key
 
@@ -42,6 +57,9 @@ exists, the Store keeps the old behaviour and does not gate system updates.
 tools/approve.sh 2026/09/27
 git add manifest.json manifest.json.minisig && git commit -m "Approve 2026/09/27" && git push
 ```
+
+The script says which files to add: for a day that goes into the second list they are `manifest-v2.json` and its
+`.minisig`.
 
 `tools/approve.sh 2026/09/27 mesa` also holds `mesa` at the installed version.
 Prefer moving to a different date over holding single packages: holding one

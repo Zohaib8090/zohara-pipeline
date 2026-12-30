@@ -43,3 +43,7 @@ package while the rest updates is a partial upgrade.
 
 Later phases (risk tiers, VM upgrade tests, monitoring, approval bot) plug into
 this: they decide *which* date gets approved.
+
+## License
+
+Copyright (c) 2026 Zohaib Baig. Released under the [MIT License](LICENSE).
